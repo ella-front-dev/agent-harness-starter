@@ -9,3 +9,11 @@
 - 공식 문서 기준으로 수정: 권한 패턴을 `Bash(cmd:*)`에서 `Bash(cmd *)` 형식으로 변경
 - 리뷰어: `tools`에 Bash 패턴을 쓸 수 없어서 `Bash` + `permissionMode: plan`(읽기 전용)으로 변경
 - Skill 틀을 `.claude/skills/_template`에서 `templates/skill/`로 이동: skills 폴더 안에 두면 `_`를 붙여도 실제 Skill로 인식됨
+
+## v0.2 — 2026-10-12
+- 훅 3개와 설치 확인 스크립트를 bash(`.sh`)에서 Node(`.mjs`)로 전환: Windows에서 bash·jq 없이 동작하게 하려고. jq가 없으면 훅이 조용히 꺼지는 문제도 함께 사라짐
+- 필요한 도구가 `git`, `jq`에서 `git`, Node 18 이상으로 바뀜
+- 훅 공통 함수(입력 읽기, 차단)를 `.claude/hooks/lib.mjs`로 분리
+- 위험 명령 차단 훅에 Windows 셸의 대량 삭제와 `.env` 출력 패턴 추가
+- commit-message Skill: feat·fix·refactor 커밋에 CHANGELOG 한 줄을 함께 남기도록 추가: 기능별 변경 기록이 빠지지 않게
+- 세션 시작·위험 명령 차단 훅에 node 확인 추가: node가 없거나 차단 훅이 실패하면 경고하고 명령을 막아, 차단이 조용히 꺼지지 않게. 이 두 훅은 Windows에서 Git Bash가 필요해 check-setup에서 확인
