@@ -1,0 +1,71 @@
+// 막는 실패: 훅이 조용히 꺼져 있는데 켜진 줄 아는 것.
+// 템플릿으로 새 프로젝트를 만든 직후 한 번 실행한다:  node scripts/check-setup.mjs
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+let ok = true;
+const pass = (m) => console.log(`  ✓ ${m}`);
+const fail = (m) => { console.log(`  ✗ ${m}`); ok = false; };
+
+console.log('필수 도구');
+const [major] = process.versions.node.split('.').map(Number);
+major >= 18 ? pass(`Node ${process.versions.node}`) : fail(`Node ${process.versions.node} → 18 이상 필요`);
+spawnSync('git', ['--version']).status === 0 ? pass('git 설치됨') : fail('git 없음');
+
+console.log('설정 파일');
+let settings;
+try {
+  settings = JSON.parse(readFileSync(join(root, '.claude/settings.json'), 'utf8'));
+  pass('settings.json 문법 정상');
+} catch (e) {
+  fail(`settings.json 오류: ${e.message}`);
+}
+
+console.log('훅 스크립트');
+if (settings) {
+  const hooks = Object.entries(settings.hooks ?? {}).flatMap(([event, groups]) =>
+    groups.flatMap((g) => (g.hooks ?? []).map((h) => ({ event, ...h }))),
+  );
+  if (hooks.length === 0) fail('등록된 훅이 없음');
+
+  // args 형식(exec form)과 command 문자열 형식(shell form)을 모두 검사한다.
+  // 경로를 하나도 찾지 못한 훅은 건너뛰지 않고 실패로 표시한다. (조용히 통과하는 것 방지)
+  const toPath = (s) => s
+    .replace(/["']/g, '')
+    .replace(/\$\{?CLAUDE_PROJECT_DIR\}?/g, root);
+  for (const h of hooks) {
+    const text = [h.command ?? '', ...(h.args ?? [])].join(' ');
+    const scripts = (text.match(/[^\s]*\.(mjs|cjs|js|sh|py|ps1)\b/g) ?? []).map(toPath);
+    if (scripts.length === 0) {
+      fail(`${h.event}: 스크립트 경로를 찾을 수 없음 → "${text}"`);
+      continue;
+    }
+    for (const s of scripts) {
+      existsSync(s) ? pass(`${h.event}: ${s.replace(root, '.')}`) : fail(`${h.event}: 없는 파일 ${s.replace(root, '.')}`);
+    }
+    if (h.command !== 'node' && /\.m?js\b/.test(text) === false && process.platform === 'win32') {
+      fail(`${h.event}: Windows에서는 Git Bash 없이 동작하지 않을 수 있음 → node + .mjs 형식 권장`);
+    }
+  }
+}
+
+console.log('채우지 않은 [대괄호]');
+const left = readFileSync(join(root, 'CLAUDE.md'), 'utf8')
+  .split('\n')
+  .map((line, i) => [i + 1, line])
+  .filter(([, l]) => /\[[^\]\s][^\]]*\]/.test(l));
+left.length === 0
+  ? pass('CLAUDE.md 모두 채움')
+  : (fail('CLAUDE.md에 남은 자리표시자:'), left.slice(0, 5).forEach(([n, l]) => console.log(`      ${n}: ${l.trim()}`)));
+
+console.log('보안');
+const gi = existsSync(join(root, '.gitignore')) ? readFileSync(join(root, '.gitignore'), 'utf8') : '';
+gi.includes('settings.local.json') ? pass('.gitignore에 settings.local.json') : fail('.gitignore에 .claude/settings.local.json 추가 필요');
+/^\.env/m.test(gi) ? pass('.gitignore에 .env') : fail('.gitignore에 .env 추가 필요');
+
+console.log('');
+console.log(ok ? '모두 통과' : '위 ✗ 항목을 해결하세요');
+process.exit(ok ? 0 : 1);
