@@ -13,6 +13,29 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 
 필요한 도구: `git`, Node 18 이상. 훅은 Node로 실행되므로 Windows에서도 bash·jq 없이 동작합니다.
 
+## 기존 프로젝트에 적용
+이미 있는 프로젝트에서는 `init-project.mjs`를 실행하지 않습니다. 기존 README·CHANGELOG·progress.md를 덮어쓰기 때문입니다.
+
+1. 아래 파일을 프로젝트로 복사합니다.
+
+   | 복사할 것 | 비고 |
+   |---|---|
+   | `.claude/` 전체 | 훅, 권한, reviewer, commit-message Skill |
+   | `scripts/check-setup.mjs`, `scripts/init-project.mjs` | check-setup이 init-project를 불러오므로 둘 다 필요 |
+   | `CLAUDE.md` | 이미 있으면 내용을 합친다 |
+   | `progress.md`, `templates/skill/` | 필요할 때만 |
+
+2. `.gitignore`는 덮어쓰지 말고 아래 줄만 추가합니다.
+   ```gitignore
+   .claude/settings.local.json
+   .env
+   .env.*
+   !.env.example
+   ```
+3. `templates/project/`는 복사하지 않습니다. 이 폴더가 없으면 초기화가 끝난 것으로 간주됩니다.
+4. `CLAUDE.md`의 `[대괄호]`를 채우고 `node scripts/check-setup.mjs`로 확인합니다.
+5. 아래 **동작 확인**을 한 번 해봅니다.
+
 ## 구성과 각 파일이 막는 실패
 
 | 파일 | 종류 | 막는 실패 |
