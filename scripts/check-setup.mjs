@@ -50,6 +50,19 @@ if (settings) {
       fail(`${h.event}: Windows에서는 Git Bash 없이 동작하지 않을 수 있음 → node + .mjs 형식 권장`);
     }
   }
+
+  // shell form(args 없음)은 Windows에서 Git Bash로 실행된다. 없으면 PowerShell로 넘어가 bash 문법이 깨지고,
+  // 차단 훅이 exit 1로 끝나 명령이 그대로 통과한다. (System32의 WSL bash.exe는 Git Bash가 아니므로 git 위치로 찾는다)
+  const shellForm = hooks.filter((h) => !h.args);
+  if (process.platform === 'win32' && shellForm.length > 0) {
+    const gitRoot = (spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout ?? '').trim()
+      .replace(/[\\/]mingw64[\\/]libexec[\\/]git-core$/i, '');
+    const candidates = [process.env.CLAUDE_CODE_GIT_BASH_PATH, gitRoot && join(gitRoot, 'bin', 'bash.exe')].filter(Boolean);
+    const bash = candidates.find((p) => existsSync(p));
+    bash
+      ? pass(`Git Bash: ${bash}`)
+      : fail(`Git Bash 없음 → ${shellForm.map((h) => h.event).join(', ')} 훅이 PowerShell로 실행되어 동작하지 않음. Git for Windows 설치 필요`);
+  }
 }
 
 console.log('채우지 않은 [대괄호]');
