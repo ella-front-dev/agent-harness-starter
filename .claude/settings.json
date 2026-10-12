@@ -1,22 +1,22 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)"
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
     ],
     "ask": [
-      "Bash(git push:*)",
-      "Bash(npm publish:*)",
-      "Bash(pnpm publish:*)"
+      "Bash(git push *)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./**/*.pem)",
-      "Bash(rm -rf:*)",
-      "Bash(git push --force:*)",
-      "Bash(git reset --hard:*)"
+      "Bash(rm -rf *)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)"
     ]
   },
   "hooks": {

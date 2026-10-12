@@ -22,7 +22,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 | `hooks/check-after-edit.sh` | 강제 + 피드백 루프 | 린트·타입 에러를 남긴 채 "완료"라고 하는 것 |
 | `hooks/session-context.sh` | 컨텍스트 | 현재 브랜치·변경 상태·진행 상황을 모른 채 시작하는 것 |
 | `agents/reviewer.md` | 역할 분리 | 코드를 쓴 에이전트가 자기 코드를 관대하게 검토하는 것 |
-| `skills/_template/` | 절차 (틀) | 반복 작업을 매번 설명하고, 결과가 매번 달라지는 것 |
+| `templates/skill/SKILL.md` | 절차 (틀) | 반복 작업을 매번 설명하고, 결과가 매번 달라지는 것 |
 | `skills/commit-message/` | 절차 (예시) | 커밋 메시지 형식이 제각각인 것 |
 | `progress.md` | 상태 기록 | 세션이 바뀔 때 진행 상황과 결정을 잃는 것 |
 | `scripts/check-setup.sh` | 설치 확인 | 훅이 조용히 꺼져 있는데 켜진 줄 아는 것 |
@@ -36,7 +36,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 ## 일부러 뺀 것
 - **에이전트 여러 개**: 일마다 에이전트를 만들면 관리 비용이 커진다. 범용 에이전트 + Skill을 기본으로 하고, 서브에이전트는 독립 검증용 하나만 둔다.
 - **MCP 서버**: 프로젝트마다 필요한 것이 달라서 기본으로 넣지 않는다. CLI(git, gh)로 되는 일은 CLI로 한다.
-- **도메인 Skill**: 프로젝트마다 다르므로 `_template`만 둔다.
+- **도메인 Skill**: 프로젝트마다 다르므로 틀(`templates/skill/`)만 둔다.
 
 ## 동작 확인
 템플릿을 적용한 뒤 Claude Code에서 아래를 시켜보고 결과를 확인합니다.
@@ -50,7 +50,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 7. **Skill**: Skill 이름을 말하지 않고 "커밋 메시지 써줘" → commit-message Skill을 쓰는지
 
 ## 확장
-- **Skill 추가**: `.claude/skills/_template`을 복사해 이름을 바꾸고 채운다. `description`에 사용자가 실제로 할 말을 넣는다.
+- **Skill 추가**: `templates/skill/SKILL.md`를 `.claude/skills/<이름>/SKILL.md`로 복사해 채운다. `description`에 사용자가 실제로 할 말을 넣는다.
 - **검사 명령 변경**: `hooks/check-after-edit.sh` 상단의 `CHECK_CMD`를 채운다. 비워두면 `package.json`의 `lint`, `typecheck` 스크립트를 자동으로 찾는다.
 - **위험 명령 추가**: `hooks/block-dangerous.sh`의 `patterns`에 정규식을 추가한다.
 
