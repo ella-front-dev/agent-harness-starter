@@ -17,3 +17,5 @@
 - 위험 명령 차단 훅에 Windows 셸의 대량 삭제와 `.env` 출력 패턴 추가
 - commit-message Skill: feat·fix·refactor 커밋에 CHANGELOG 한 줄을 함께 남기도록 추가: 기능별 변경 기록이 빠지지 않게
 - 세션 시작·위험 명령 차단 훅에 node 확인 추가: node가 없거나 차단 훅이 실패하면 경고하고 명령을 막아, 차단이 조용히 꺼지지 않게. 이 두 훅은 Windows에서 Git Bash가 필요해 check-setup에서 확인
+- 새 프로젝트 초기화 스크립트 `scripts/init-project.mjs` 추가: "Use this template"은 모든 파일을 복사해서 템플릿 자체의 README·CHANGELOG·progress.md가 새 프로젝트에 남았기 때문. `templates/project/`의 빈 틀로 바꾸고, 기본은 미리보기, 템플릿 저장소와 커밋 안 된 파일에서는 실행을 거부, 두 번 실행해도 안전
+- check-setup: 새 프로젝트에서 초기화를 안 했으면 ✗로 알림

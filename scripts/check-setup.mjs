@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { isTemplateRepo, needsInit } from './init-project.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let ok = true;
@@ -78,6 +79,11 @@ console.log('보안');
 const gi = existsSync(join(root, '.gitignore')) ? readFileSync(join(root, '.gitignore'), 'utf8') : '';
 gi.includes('settings.local.json') ? pass('.gitignore에 settings.local.json') : fail('.gitignore에 .claude/settings.local.json 추가 필요');
 /^\.env/m.test(gi) ? pass('.gitignore에 .env') : fail('.gitignore에 .env 추가 필요');
+
+console.log('프로젝트 초기화');
+if (!needsInit()) pass('템플릿 기록 정리됨');
+else if (isTemplateRepo()) pass('템플릿 저장소 (초기화 대상 아님)');
+else fail('템플릿의 README·CHANGELOG·progress.md가 남아 있음 → node scripts/init-project.mjs --apply');
 
 console.log('');
 console.log(ok ? '모두 통과' : '위 ✗ 항목을 해결하세요');
