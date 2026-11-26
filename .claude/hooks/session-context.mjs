@@ -28,7 +28,7 @@ if (git('rev-parse', '--is-inside-work-tree') === 'true') {
 // "## 제목" 아래 내용을 다음 "## "까지 잘라낸다
 const section = (text, title) => {
   const all = text.split('\n');
-  const start = all.findIndex((l) => l.startsWith('## ') && l.includes(title));
+  const start = all.findIndex((l) => l.startsWith(`## ${title}`));
   if (start < 0) return null;
   const end = all.findIndex((l, i) => i > start && l.startsWith('## '));
   return all.slice(start, end < 0 ? undefined : end);

@@ -4,6 +4,11 @@
 //   2) 스테이징된 변경에 비밀 키·.env·금지어가 들어 있는지
 // 금지어는 프로젝트마다 다르므로 템플릿에 두지 않는다. `.claude/forbidden-terms.local.txt`(git 제외)에
 // 프로젝트가 직접 적는다. 파일이 없으면 금지어 검사는 건너뛴다. 형식은 forbidden-terms.example.txt 참고.
+//
+// 알려진 한계: 이 훅은 명령 문자열만 보고 판단한다.
+//   - `git add && git commit`처럼 한 명령에 묶으면 add 전 상태를 검사하게 되므로 막고 나눠서 실행하게 한다.
+//   - git alias(`git ci`), 스크립트·`$(...)` 안의 commit은 감지하지 못한다.
+//   - `-F 파일`로 넘긴 메시지의 내용은 검사하지 않는다.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -14,7 +19,8 @@ const cmd = input?.tool_input?.command ?? '';
 if (!/\bgit\b[^|;&]*\bcommit\b/.test(cmd)) process.exit(0);
 
 const dir = projectDir();
-const git = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+// core.quotepath=false: 한글 등 비ASCII 파일명이 "\355\225…"로 이스케이프되면 경로 검사가 빗나간다
+const git = (...args) => spawnSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: dir, encoding: 'utf8' });
 
 // 1) 작성자: 이 저장소 자체 설정(--local)이 있어야 한다
 const local = (key) => (git('config', '--local', '--get', key).stdout ?? '').trim();
@@ -27,30 +33,43 @@ if (missing.length > 0) {
   );
 }
 
-// 2) 스테이징된 변경 검사. -a / --all이면 추적 중인 파일의 모든 변경이 들어가므로 HEAD 기준으로 본다
-const withAll = /\bcommit\b[^|;&]*(\s-[a-zA-Z]*a[a-zA-Z]*\b|\s--all\b)/.test(cmd);
-const diffArgs = withAll ? ['diff', 'HEAD', '-U0', '--no-color'] : ['diff', '--cached', '-U0', '--no-color'];
-const namesArgs = withAll ? ['diff', 'HEAD', '--name-only'] : ['diff', '--cached', '--name-only'];
-const diff = git(...diffArgs).stdout ?? '';
-const files = (git(...namesArgs).stdout ?? '').split('\n').filter(Boolean);
+// 훅은 명령이 실행되기 *전에* 돈다. add와 commit이 한 명령이면 add 전 상태를 보게 되어 검사가 무의미하다.
+if (/\bgit\b[^|;&]*\b(add|rm|mv|stash|checkout|restore|reset|apply)\b[^|;&]*(&&|;|\|\|)[^|]*\bgit\b[^|;&]*\bcommit\b/.test(cmd)) {
+  block('커밋을 막았습니다: 같은 명령에서 스테이징(add 등)과 commit을 함께 실행하면 스테이징 전 상태를 검사하게 되어 금지어·키 검사가 동작하지 않습니다. add를 먼저 따로 실행한 뒤 commit만 실행하세요.');
+}
+
+// 2) 검사할 범위. 기본은 스테이징된 변경.
+//    -a/--all, --only/-o, --include/-i, `--` 뒤 경로가 있으면 스테이징과 다른 파일이 들어가므로 HEAD 기준으로 본다.
+//    첫 커밋(HEAD 없음)은 빈 트리와 비교한다.
+const wide = /\bcommit\b[^|;&]*(\s-[a-zA-Z]*[aoi][a-zA-Z]*(\s|$)|\s--(all|only|include)\b|\s--\s)/.test(cmd);
+const base = git('rev-parse', '--verify', '-q', 'HEAD').status === 0 ? 'HEAD' : '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+const range = wide ? [base] : ['--cached'];
+const diff = git('diff', ...range, '-U0', '--no-color').stdout ?? '';
+const files = (git('diff', ...range, '--name-only').stdout ?? '').split('\n').filter(Boolean);
 
 const found = [];
 
 // 환경 파일·키 파일 (더미 값 예시 .env.example 등은 허용)
 for (const f of files) {
-  const base = f.split('/').pop();
-  if (/^\.env(\.|$)/.test(base) && !/\.(example|sample|template)$/.test(base)) found.push(`${f}: 환경 파일이 스테이징됨 (더미 값만 있는지 확인)`);
-  if (/\.(pem|p12|pfx)$/i.test(base) || /^id_(rsa|ed25519)$/.test(base)) found.push(`${f}: 키 파일이 스테이징됨`);
+  const name = f.split('/').pop();
+  if (/^\.env(\.|$)/.test(name) && !/\.(example|sample|template)$/.test(name)) found.push(`${f}: 환경 파일이 스테이징됨 (더미 값만 있는지 확인)`);
+  if (/\.(pem|p12|pfx)$/i.test(name) || /^id_(rsa|ed25519)$/.test(name)) found.push(`${f}: 키 파일이 스테이징됨`);
 }
 
-// 추가된 줄만 본다 (지우는 줄은 검사하지 않는다)
+// 추가된 줄만 본다. 파일 머리(diff --git ~ 첫 @@)는 내용이 아니므로 건너뛴다 (내용이 "++"로 시작하는 줄을 놓치지 않게)
 let file = '';
 let lineNo = 0;
+let inHeader = false;
 const added = [];
 for (const line of diff.split('\n')) {
-  if (line.startsWith('+++ b/')) file = line.slice(6);
-  else if (line.startsWith('@@')) lineNo = Number(/\+(\d+)/.exec(line)?.[1] ?? 0) - 1;
-  else if (line.startsWith('+') && !line.startsWith('+++')) { lineNo += 1; added.push([file, lineNo, line.slice(1)]); }
+  if (line.startsWith('diff --git ')) { inHeader = true; continue; }
+  if (inHeader) {
+    if (line.startsWith('+++ ')) file = line.slice(4).replace(/^b\//, '').replace(/\t.*$/, '');
+    else if (line.startsWith('@@')) inHeader = false;
+    else continue;
+  }
+  if (line.startsWith('@@')) { lineNo = Number(/\+(\d+)/.exec(line)?.[1] ?? 0) - 1; inHeader = false; continue; }
+  if (line.startsWith('+')) { lineNo += 1; added.push([file, lineNo, line.slice(1)]); }
 }
 
 const BUILTIN = [
@@ -67,13 +86,23 @@ for (const [f, n, text] of added) {
 // 프로젝트 금지어. 찾은 단어는 출력하지 않고 목록의 줄 번호만 알려준다 (출력 자체가 유출이 되지 않게)
 const listFile = join(dir, '.claude', 'forbidden-terms.local.txt');
 if (existsSync(listFile)) {
-  const terms = readFileSync(listFile, 'utf8').split('\n').map((l, i) => [i + 1, l.trim()])
-    .filter(([, l]) => l && !l.startsWith('#'))
-    .map(([i, l]) => {
-      const m = /^\/(.+)\/([a-z]*)$/.exec(l);
-      try { return [i, m ? new RegExp(m[1], m[2]) : new RegExp(l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')]; } catch { return null; }
-    })
-    .filter(Boolean);
+  const terms = [];
+  const bad = [];
+  readFileSync(listFile, 'utf8').split('\n').forEach((raw, i) => {
+    const l = raw.trim();
+    if (!l || l.startsWith('#')) return;
+    const m = /^\/(.+)\/([a-z]*)$/.exec(l);
+    try {
+      // g·y 플래그는 test()가 위치를 기억해 일치를 놓치게 하므로 뺀다
+      terms.push([i + 1, m ? new RegExp(m[1], m[2].replace(/[gy]/g, '')) : new RegExp(l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')]);
+    } catch {
+      bad.push(i + 1);
+    }
+  });
+  // 잘못된 줄을 조용히 버리면 금지어가 적용되지 않는데도 모른다
+  if (bad.length > 0) {
+    block(`커밋을 막았습니다: .claude/forbidden-terms.local.txt의 ${bad.join(', ')}번째 줄이 올바른 정규식이 아닙니다. 사용자에게 목록을 고치도록 요청하세요.`);
+  }
   // 커밋 메시지(-m)도 공개되므로 명령 문자열도 함께 본다
   const targets = [...added.map(([f, n, t]) => [`${f}:${n}`, t]), ['커밋 메시지', cmd]];
   for (const [where, text] of targets) {

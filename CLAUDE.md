@@ -40,7 +40,7 @@
 | `.env`·키 읽기와 출력 금지 | `settings.json` deny, `block-dangerous` 훅 | 강제 |
 | 대량 삭제·강제 푸시·`reset --hard` | `block-dangerous` 훅 (승인 창) | 강제 (사람 승인) |
 | 커밋 작성자 설정, 키·`.env`·금지어 커밋 방지 | `check-commit` 훅 | 강제 |
-| 커밋·PR에 AI 표기 금지 | `settings.json`의 `attribution` | 강제 |
+| 커밋·PR에 AI 표기 금지 | `settings.json`의 `attribution` | 강제 (동작 미확인) |
 | 편집 후 린트 통과 | `check-after-edit` 훅 | 강제 |
 | `progress.md` 갱신, `reviewer` 호출, 계획 승인 | 이 문서 | 지침 |
 

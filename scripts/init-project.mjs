@@ -29,7 +29,8 @@ function main() {
   const apply = process.argv.includes('--apply');
   const force = process.argv.includes('--force');
   // 이 저장소의 커밋 작성자. 전역 git 설정에 맡기면 의도하지 않은 계정으로 커밋될 수 있다 (check-commit 훅이 이 설정을 요구한다)
-  const flag = (n) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : undefined; };
+  // 값이 빠져 다음 옵션(--apply 등)을 값으로 읽지 않게, `--`로 시작하면 빈 값으로 본다
+  const flag = (n) => { const i = process.argv.indexOf(n); const v = i >= 0 ? process.argv[i + 1] : undefined; return v?.startsWith('--') ? '' : v; };
   const gitName = flag('--git-name');
   const gitEmail = flag('--git-email');
 
