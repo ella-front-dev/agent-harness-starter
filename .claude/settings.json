@@ -8,15 +8,15 @@
     "ask": [
       "Bash(git push *)",
       "Bash(npm publish *)",
-      "Bash(pnpm publish *)"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./**/*.pem)",
+      "Bash(pnpm publish *)",
       "Bash(rm -rf *)",
       "Bash(git push --force *)",
       "Bash(git reset --hard *)"
+    ],
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)"
     ]
   },
   "hooks": {

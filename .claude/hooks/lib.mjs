@@ -17,3 +17,13 @@ export function block(message) {
   process.stderr.write(message + '\n');
   process.exit(2);
 }
+
+// 막지 않고 사용자 승인 창을 띄운다 (auto mode에서도). reason은 승인 창에 보인다.
+export function ask(reason) {
+  process.stdout.write(
+    JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason },
+    }) + '\n',
+  );
+  process.exit(0);
+}
