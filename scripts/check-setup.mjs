@@ -97,7 +97,7 @@ existsSync(join(root, '.claude/forbidden-terms.local.txt'))
 console.log('프로젝트 초기화');
 if (!needsInit()) pass('템플릿 기록 정리됨');
 else if (isTemplateRepo()) pass('템플릿 저장소 (초기화 대상 아님)');
-else fail('템플릿의 README·CHANGELOG·progress.md가 남아 있음 → node scripts/init-project.mjs --apply');
+else fail('템플릿의 README·progress.md·CHANGELOG.md가 남아 있음 → node scripts/init-project.mjs --apply');
 
 console.log('');
 console.log(ok ? '모두 통과' : '위 ✗ 항목을 해결하세요');

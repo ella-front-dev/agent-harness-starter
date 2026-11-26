@@ -9,8 +9,8 @@ import { spawnSync } from 'node:child_process';
 
 // 이 템플릿 저장소의 GitHub 경로. origin이 이 주소면 실행을 거부한다.
 const TEMPLATE_REPO = 'ella-front-dev/agent-harness-starter';
-const REPLACE = ['README.md', 'CHANGELOG.md', 'progress.md']; // templates/project의 같은 이름 파일로 바꾼다
-const REMOVE = ['TODO.md']; // 템플릿 전용. 새 프로젝트에는 틀 없이 지운다
+const REPLACE = ['README.md', 'progress.md']; // templates/project의 같은 이름 파일로 바꾼다
+const REMOVE = ['TODO.md', 'CHANGELOG.md']; // 템플릿 전용. 새 프로젝트에는 틀 없이 지운다
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'templates/project');

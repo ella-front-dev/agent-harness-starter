@@ -7,7 +7,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 1. GitHub에서 **Use this template**으로 새 저장소를 만들고 clone합니다.
 2. 템플릿 기록 정리: `node scripts/init-project.mjs`로 바뀔 파일을 확인하고, `node scripts/init-project.mjs --apply`로 적용합니다.
    커밋 작성자도 이때 함께 정합니다: `--apply --git-name "이름" --git-email "이메일"` (이 저장소에만 설정됩니다. 전역 설정에 맡기면 의도하지 않은 계정으로 커밋될 수 있고, 작성자가 없으면 커밋 훅이 막습니다.)
-   템플릿의 README·CHANGELOG·progress.md가 새 프로젝트용 빈 틀로 바뀝니다. 두 번 실행해도 아무 일도 일어나지 않습니다.
+   템플릿의 README·progress.md가 새 프로젝트용 빈 틀로 바뀌고, 템플릿 자체의 변경 이력인 CHANGELOG.md는 지워집니다. 두 번 실행해도 아무 일도 일어나지 않습니다.
 3. `CLAUDE.md`와 `README.md`의 `[대괄호]`를 채웁니다.
 4. 설치 확인: `node scripts/check-setup.mjs`
 5. 아래 **동작 확인**을 한 번 해봅니다.
@@ -15,7 +15,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 필요한 도구: `git`, Node 18 이상. 훅은 Node로 실행되므로 Windows에서도 bash·jq 없이 동작합니다.
 
 ## 기존 프로젝트에 적용
-이미 있는 프로젝트에서는 `init-project.mjs`를 실행하지 않습니다. 기존 README·CHANGELOG·progress.md를 덮어쓰기 때문입니다.
+이미 있는 프로젝트에서는 `init-project.mjs`를 실행하지 않습니다. 기존 README·progress.md를 덮어쓰고 CHANGELOG.md를 지우기 때문입니다.
 
 1. 아래 파일을 프로젝트로 복사합니다.
 
@@ -55,8 +55,8 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 | `skills/commit-message/` | 절차 (예시) | 커밋 메시지 형식이 제각각이고, 무엇이 왜 바뀌었는지 기록이 빠지는 것 |
 | `progress.md` | 상태 기록 | 세션이 바뀔 때 진행 상황과 결정을 잃는 것 |
 | `scripts/check-setup.mjs` | 설치 확인 | 훅이 조용히 꺼져 있는데 켜진 줄 아는 것 |
-| `scripts/init-project.mjs` | 초기화 | 템플릿 자체의 README·CHANGELOG·progress.md가 새 프로젝트에 그대로 남는 것 |
-| `templates/project/` | 틀 | 위 초기화에서 쓰는 새 프로젝트용 빈 README·CHANGELOG·progress.md (초기화 후 삭제됨) |
+| `scripts/init-project.mjs` | 초기화 | 템플릿 자체의 README·progress.md·CHANGELOG.md가 새 프로젝트에 그대로 남는 것 (README·progress.md는 빈 틀로 교체, CHANGELOG.md는 삭제) |
+| `templates/project/` | 틀 | 위 초기화에서 쓰는 새 프로젝트용 빈 README·progress.md (초기화 후 삭제됨) |
 
 ## 설계 원칙
 - **반드시 일어나야 하는 일은 Hook과 권한으로.** CLAUDE.md는 부탁이고, Hook은 강제다.
@@ -103,6 +103,7 @@ git checkout template/main -- .claude/hooks/check-commit.mjs   # 그대로 쓰�
 - 자동 동기화 스크립트는 아직 없다. 프로젝트가 늘어 번거로워지면 그때 만든다.
 
 ## 템플릿을 고칠 때 (관리자용)
+- CHANGELOG.md는 **이 템플릿 자체의 변경 이력**이다. 새 프로젝트는 CHANGELOG를 만들지 않고 `progress.md`와 git 로그를 쓴다.
 - 이 저장소는 공개 범용 템플릿이다. CHANGELOG·커밋 메시지·문서에 **실제 프로젝트 이름, 회사·서비스 이름, 사람 이름을 쓰지 않는다.** 근거는 "실제 프로젝트에서 겪은 일"처럼 일반화해서 적는다.
 - 강제는 이 저장소의 `.claude/forbidden-terms.local.txt`(git 제외)에 그 이름들을 적어 두는 것으로 한다. `check-commit`이 커밋 직전에 막는다. 목록은 공개하면 안 되므로 커밋하지 않는다.
 - 새 PC에서 처음 작업할 때 이 파일을 직접 만든다(형식은 `forbidden-terms.example.txt`).

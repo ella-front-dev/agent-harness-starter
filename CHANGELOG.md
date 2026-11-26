@@ -71,3 +71,6 @@
 - **`check-after-edit`의 ESLint 직접 실행**: 모노레포에서 고친 파일이 속한 앱의 eslint로만 검사하는 방식이다. 템플릿은 어떤 스택에도 쓰이게 `package.json`의 `lint`·`typecheck`를 찾는 범용 방식이라, 그대로 옮기면 ESLint 없는 프로젝트에서 동작하지 않는다. 필요한 프로젝트가 이 파일을 고쳐 쓴다.
 - **알려진 오탐**: `block-dangerous`의 `.env` 출력 차단은 `cat`·`type` 같은 단어 뒤에 `.env`가 나오는 문장을 모두 막는다. 커밋 메시지에 그런 단어가 있으면 정상 명령도 막힌다. 패턴을 좁히는 것은 다음 과제다.
 - **자동 동기화 없음**: 템플릿 변경을 프로젝트로 가져오는 방법은 README의 수동 절차만 있다.
+
+## v0.3.1 — 2026-11-26
+- 새 프로젝트용 CHANGELOG 틀과 commit-message Skill의 CHANGELOG 단계를 제거, `init-project`는 템플릿의 CHANGELOG.md를 지움: 강제되지 않아 거의 갱신되지 않았고 `progress.md`·git 로그와 역할이 겹쳤음. 이 파일은 템플릿 자체의 변경 이력으로만 유지
