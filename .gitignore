@@ -9,3 +9,6 @@
 
 node_modules/
 .DS_Store
+
+# 프로젝트별 금지어 목록 (공개하면 안 되는 정보 자체이므로 커밋하지 않는다)
+.claude/forbidden-terms.local.txt
