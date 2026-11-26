@@ -45,7 +45,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 | `CLAUDE.md` | 규칙 (틀) | 매 세션 같은 질문을 하거나 프로젝트 규칙을 모르고 코드를 쓰는 것 |
 | `.claude/settings.json` 권한 | 강제 | `.env` 읽기, 대량 삭제, 강제 푸시 같은 되돌릴 수 없는 행동 |
 | `hooks/block-dangerous.mjs` | 강제 | 권한 패턴을 우회하는 조합 명령 (`cd x && rm -rf y`) |
-| `hooks/check-commit.mjs` | 강제 | 의도하지 않은 계정으로 커밋되는 것, 비밀 키·`.env`·프로젝트 금지어가 커밋에 들어가는 것 |
+| `hooks/check-commit.mjs` | 강제 | 의도하지 않은 계정으로 커밋되는 것, 비밀 키·`.env`·프로젝트 금지어가 커밋에 들어가는 것. 이메일·도메인·IP·전화번호 형태는 승인 창으로 확인 |
 | `settings.json`의 `attribution` | 강제 | 커밋·PR에 AI 표기가 자동으로 붙는 것 (규칙 문장과 환경 기본값의 충돌) |
 | `forbidden-terms.example.txt` | 틀 | 금지어 목록의 형식. 실제 목록은 프로젝트마다 `forbidden-terms.local.txt`(git 제외)에 적는다 |
 | `hooks/check-after-edit.mjs` | 강제 + 피드백 루프 | 린트·타입 에러를 남긴 채 "완료"라고 하는 것 |

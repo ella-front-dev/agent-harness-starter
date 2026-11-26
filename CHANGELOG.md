@@ -74,3 +74,8 @@
 
 ## v0.3.1 — 2026-11-26
 - 새 프로젝트용 CHANGELOG 틀과 commit-message Skill의 CHANGELOG 단계를 제거, `init-project`는 템플릿의 CHANGELOG.md를 지움: 강제되지 않아 거의 갱신되지 않았고 `progress.md`·git 로그와 역할이 겹쳤음. 이 파일은 템플릿 자체의 변경 이력으로만 유지
+
+## v0.3.2 — 2026-11-26
+- **모양 검사 추가 (`check-commit`)**: 회사·사람 이름은 모양이 없어 금지어 목록으로만 잡히므로, 목록에 없는 값이 새는 것을 줄이려고 이메일·허용 목록 밖 도메인·IP·전화번호 형태를 찾는다. 오탐이 있어 막지 않고 승인 창을 띄운다(값은 표시하지 않고 종류와 위치만). 락 파일·SVG·`mockServiceWorker.js`는 건너뛴다. `localhost`, `example.*`, `github.com` 등은 `ALLOW_HOSTS`에서 고친다. 명백한 가짜 전화번호(`1234`·`0000` 등)는 샘플로 본다
+  - **한계**: 이름은 여전히 목록이 있어야 잡힌다. 모양이 비슷한 값은 사람이 승인 창에서 판단한다
+- **오탐 수정 (`check-commit`)**: 경로에 `commit-message/`가 들어 있으면(`git add .claude/skills/commit-message/...`) 커밋 명령으로 오인해 막았다. 앞뒤에 단어·`.`·`/`·`-`가 붙은 `commit`은 명령으로 보지 않는다
