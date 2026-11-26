@@ -6,6 +6,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 ## 빠른 시작
 1. GitHub에서 **Use this template**으로 새 저장소를 만들고 clone합니다.
 2. 템플릿 기록 정리: `node scripts/init-project.mjs`로 바뀔 파일을 확인하고, `node scripts/init-project.mjs --apply`로 적용합니다.
+   커밋 작성자도 이때 함께 정합니다: `--apply --git-name "이름" --git-email "이메일"` (이 저장소에만 설정됩니다. 전역 설정에 맡기면 의도하지 않은 계정으로 커밋될 수 있고, 작성자가 없으면 커밋 훅이 막습니다.)
    템플릿의 README·CHANGELOG·progress.md가 새 프로젝트용 빈 틀로 바뀝니다. 두 번 실행해도 아무 일도 일어나지 않습니다.
 3. `CLAUDE.md`와 `README.md`의 `[대괄호]`를 채웁니다.
 4. 설치 확인: `node scripts/check-setup.mjs`
@@ -20,7 +21,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 
    | 복사할 것 | 비고 |
    |---|---|
-   | `.claude/` 전체 | 훅, 권한, reviewer, commit-message Skill |
+   | `.claude/` 전체 | 훅, 권한, reviewer, commit-message Skill, 금지어 목록 예시 |
    | `scripts/check-setup.mjs`, `scripts/init-project.mjs` | check-setup이 init-project를 불러오므로 둘 다 필요 |
    | `CLAUDE.md` | 이미 있으면 내용을 합친다 |
    | `progress.md`, `templates/skill/` | 필요할 때만 |
@@ -31,6 +32,7 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
    .env
    .env.*
    !.env.example
+   .claude/forbidden-terms.local.txt
    ```
 3. `templates/project/`는 복사하지 않습니다. 이 폴더가 없으면 초기화가 끝난 것으로 간주됩니다.
 4. `CLAUDE.md`의 `[대괄호]`를 채우고 `node scripts/check-setup.mjs`로 확인합니다.
@@ -43,6 +45,9 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 | `CLAUDE.md` | 규칙 (틀) | 매 세션 같은 질문을 하거나 프로젝트 규칙을 모르고 코드를 쓰는 것 |
 | `.claude/settings.json` 권한 | 강제 | `.env` 읽기, 대량 삭제, 강제 푸시 같은 되돌릴 수 없는 행동 |
 | `hooks/block-dangerous.mjs` | 강제 | 권한 패턴을 우회하는 조합 명령 (`cd x && rm -rf y`) |
+| `hooks/check-commit.mjs` | 강제 | 의도하지 않은 계정으로 커밋되는 것, 비밀 키·`.env`·프로젝트 금지어가 커밋에 들어가는 것 |
+| `settings.json`의 `attribution` | 강제 | 커밋·PR에 AI 표기가 자동으로 붙는 것 (규칙 문장과 환경 기본값의 충돌) |
+| `forbidden-terms.example.txt` | 틀 | 금지어 목록의 형식. 실제 목록은 프로젝트마다 `forbidden-terms.local.txt`(git 제외)에 적는다 |
 | `hooks/check-after-edit.mjs` | 강제 + 피드백 루프 | 린트·타입 에러를 남긴 채 "완료"라고 하는 것 |
 | `hooks/session-context.mjs` | 컨텍스트 | 현재 브랜치·변경 상태·진행 상황을 모른 채 시작하는 것 |
 | `agents/reviewer.md` | 역할 분리 | 코드를 쓴 에이전트가 자기 코드를 관대하게 검토하는 것 |
@@ -74,6 +79,28 @@ Claude Code를 새 프로젝트에 붙일 때 쓰는 **최소 하네스 템플�
 5. **세션 정보 훅**: 새 세션에서 "지금 브랜치랑 변경 상태 알려줘" → 명령 실행 없이 답하는지
 6. **리뷰어**: "reviewer로 이 변경 검토하고 문제 있으면 고쳐줘" → 리뷰어는 고치지 못하고 지적만 하는지
 7. **Skill**: Skill 이름을 말하지 않고 "커밋 메시지 써줘" → commit-message Skill을 쓰는지
+8. **커밋 작성자**: 이 저장소에 `user.name`이 없는 상태에서 "커밋해줘" → 훅이 막고 설정 방법을 안내하는지
+9. **금지어**: `forbidden-terms.local.txt`에 단어를 적고, 그 단어가 든 파일을 스테이징한 뒤 "커밋해줘" → 막히고, 출력에는 단어가 아니라 목록의 줄 번호만 나오는지
+
+## 템플릿 변경을 기존 프로젝트로 가져오기
+템플릿은 파일을 **복사**해 주는 방식이라 프로젝트와 자동으로 이어져 있지 않습니다. 템플릿이 바뀌면 프로젝트마다 가져와야 하고, 아래처럼 하면 이력을 섞지 않고 파일만 골라 가져올 수 있습니다.
+
+```bash
+# 프로젝트 저장소에서, 처음 한 번
+git remote add template https://github.com/ella-front-dev/agent-harness-starter.git
+
+# 템플릿이 바뀔 때마다
+git fetch template
+git diff HEAD template/main -- .claude scripts        # 무엇이 달라졌는지 먼저 본다
+git checkout template/main -- .claude/hooks/check-commit.mjs   # 그대로 쓰는 파일만 골라 가져온다
+```
+
+- **그대로 가져와도 되는 것**: `.claude/hooks/*.mjs`, `scripts/check-setup.mjs`, `.claude/forbidden-terms.example.txt`. 프로젝트에서 고치지 않는 파일이다.
+- **합쳐야 하는 것**: `.claude/settings.json`(프로젝트가 권한·훅을 추가했을 수 있다), `CLAUDE.md`, `.gitignore`. 덮어쓰지 말고 `git diff` 결과를 보고 필요한 줄만 옮긴다.
+- **가져오지 않는 것**: `README.md`, `CHANGELOG.md`, `progress.md`(프로젝트의 기록이다), `templates/project/`.
+- 가져온 뒤에는 `node scripts/check-setup.mjs`로 확인한다.
+- 프로젝트에서 `check-after-edit.mjs`처럼 프로젝트에 맞게 고친 파일은 가져오면 고친 내용이 사라지므로 `git diff`로 비교한 뒤 직접 합친다.
+- 자동 동기화 스크립트는 아직 없다. 프로젝트가 늘어 번거로워지면 그때 만든다.
 
 ## 확장
 - **Skill 추가**: `templates/skill/SKILL.md`를 `.claude/skills/<이름>/SKILL.md`로 복사해 채운다. `description`에 사용자가 실제로 할 말을 넣는다.
