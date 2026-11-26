@@ -102,6 +102,11 @@ git checkout template/main -- .claude/hooks/check-commit.mjs   # 그대로 쓰�
 - 프로젝트에서 `check-after-edit.mjs`처럼 프로젝트에 맞게 고친 파일은 가져오면 고친 내용이 사라지므로 `git diff`로 비교한 뒤 직접 합친다.
 - 자동 동기화 스크립트는 아직 없다. 프로젝트가 늘어 번거로워지면 그때 만든다.
 
+## 템플릿을 고칠 때 (관리자용)
+- 이 저장소는 공개 범용 템플릿이다. CHANGELOG·커밋 메시지·문서에 **실제 프로젝트 이름, 회사·서비스 이름, 사람 이름을 쓰지 않는다.** 근거는 "실제 프로젝트에서 겪은 일"처럼 일반화해서 적는다.
+- 강제는 이 저장소의 `.claude/forbidden-terms.local.txt`(git 제외)에 그 이름들을 적어 두는 것으로 한다. `check-commit`이 커밋 직전에 막는다. 목록은 공개하면 안 되므로 커밋하지 않는다.
+- 새 PC에서 처음 작업할 때 이 파일을 직접 만든다(형식은 `forbidden-terms.example.txt`).
+
 ## 확장
 - **Skill 추가**: `templates/skill/SKILL.md`를 `.claude/skills/<이름>/SKILL.md`로 복사해 채운다. `description`에 사용자가 실제로 할 말을 넣는다.
 - **검사 명령 변경**: `hooks/check-after-edit.mjs` 상단의 `CHECK_CMD`를 채운다. 비워두면 `package.json`의 `lint`, `typecheck` 스크립트를 자동으로 찾는다.
