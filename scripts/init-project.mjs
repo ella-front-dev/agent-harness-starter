@@ -28,6 +28,11 @@ export const needsInit = () => existsSync(src);
 function main() {
   const apply = process.argv.includes('--apply');
   const force = process.argv.includes('--force');
+  // 이 저장소의 커밋 작성자. 전역 git 설정에 맡기면 의도하지 않은 계정으로 커밋될 수 있다 (check-commit 훅이 이 설정을 요구한다)
+  // 값이 빠져 다음 옵션(--apply 등)을 값으로 읽지 않게, `--`로 시작하면 빈 값으로 본다
+  const flag = (n) => { const i = process.argv.indexOf(n); const v = i >= 0 ? process.argv[i + 1] : undefined; return v?.startsWith('--') ? '' : v; };
+  const gitName = flag('--git-name');
+  const gitEmail = flag('--git-email');
 
   // templates/project는 맨 마지막에 지우므로, 없으면 이미 끝난 것이다. 중간에 실패했다면 남아 있어 다시 실행된다.
   if (!needsInit()) {
@@ -40,6 +45,9 @@ function main() {
   if (git('--version').error) {
     console.error('✗ git을 찾을 수 없습니다. git을 설치한 뒤 다시 실행하세요.');
     return 1;
+  }
+  if (Boolean(gitName) !== Boolean(gitEmail)) {
+    problems.push('--git-name과 --git-email은 함께 줘야 합니다.');
   }
   if (isTemplateRepo() && !force) {
     problems.push(`템플릿 저장소(${TEMPLATE_REPO})에서는 실행할 수 없습니다. 새 프로젝트에서 실행하세요.`);
@@ -60,6 +68,7 @@ function main() {
   for (const f of REPLACE) console.log(`  ${existsSync(join(root, f)) ? '교체' : '생성'}  ${f}  ← templates/project/${f}`);
   for (const f of REMOVE.filter((f) => existsSync(join(root, f)))) console.log(`  삭제  ${f}`);
   console.log('  삭제  templates/project/');
+  if (gitName && gitEmail) console.log(`  설정  git user.name·user.email = ${gitName} <${gitEmail}> (이 저장소만)`);
 
   if (problems.length) {
     console.error('\n중단:');
@@ -78,10 +87,19 @@ function main() {
   for (const f of REMOVE) rmSync(join(root, f), { force: true });
   rmSync(src, { recursive: true, force: true });
 
+  if (gitName && gitEmail) {
+    git('config', '--local', 'user.name', gitName);
+    git('config', '--local', 'user.email', gitEmail);
+  }
+
   console.log('\n완료. 다음 단계:');
   console.log('  1. CLAUDE.md와 README.md의 [대괄호]를 채운다');
   console.log('  2. node scripts/check-setup.mjs');
   console.log('  3. 변경을 커밋한다');
+  if (!(gitName && gitEmail)) {
+    console.log('  ※ 커밋 작성자가 아직 정해지지 않았습니다 (이 저장소에 설정이 없으면 커밋 훅이 막습니다):');
+    console.log('     git config --local user.name "이름" && git config --local user.email "이메일"');
+  }
   return 0;
 }
 

@@ -80,6 +80,20 @@ const gi = existsSync(join(root, '.gitignore')) ? readFileSync(join(root, '.giti
 gi.includes('settings.local.json') ? pass('.gitignore에 settings.local.json') : fail('.gitignore에 .claude/settings.local.json 추가 필요');
 /^\.env/m.test(gi) ? pass('.gitignore에 .env') : fail('.gitignore에 .env 추가 필요');
 
+console.log('커밋 안전장치');
+const localGit = (k) => (spawnSync('git', ['config', '--local', '--get', k], { cwd: root, encoding: 'utf8' }).stdout ?? '').trim();
+const who = [localGit('user.name'), localGit('user.email')];
+who[0] && who[1]
+  ? pass(`이 저장소의 커밋 작성자: ${who[0]} <${who[1]}>`)
+  : fail('이 저장소에 user.name/user.email이 없음 (전역 설정으로 커밋됨) → git config --local user.name "이름" && git config --local user.email "이메일"');
+settings && settings.attribution && 'commit' in settings.attribution
+  ? pass('settings.json에 attribution 설정 (AI 표기 제어)')
+  : fail('settings.json에 attribution이 없음 → 커밋·PR의 AI 표기가 환경 기본값을 따름');
+gi.includes('forbidden-terms.local.txt') ? pass('.gitignore에 forbidden-terms.local.txt') : fail('.gitignore에 .claude/forbidden-terms.local.txt 추가 필요 (금지어 목록이 커밋됨)');
+existsSync(join(root, '.claude/forbidden-terms.local.txt'))
+  ? pass('금지어 목록 있음 (.claude/forbidden-terms.local.txt)')
+  : console.log('  - 금지어 목록 없음: 커밋 금지어 검사는 건너뜁니다. 공개할 저장소면 forbidden-terms.example.txt를 참고해 만드세요 (필수 아님)');
+
 console.log('프로젝트 초기화');
 if (!needsInit()) pass('템플릿 기록 정리됨');
 else if (isTemplateRepo()) pass('템플릿 저장소 (초기화 대상 아님)');

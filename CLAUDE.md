@@ -30,3 +30,19 @@
 - 큰 작업은 먼저 계획을 보여주고 승인받은 뒤 구현한다
 - 여러 세션에 걸친 작업은 `progress.md`를 먼저 읽고, 끝날 때 갱신한다
 - 구현 후에는 `reviewer` 서브에이전트로 검토받는다
+
+## 이 규칙들이 지켜지는 방식
+위 규칙 중 **강제**는 훅·설정이 막아 주고, **지침**은 에이전트가 따르기만 하는 것이라 어길 수 있다.
+지침을 반드시 지켜야 한다면 훅으로 올리고, 강제할 수 없고 지켜지지도 않는 규칙은 지운다.
+
+| 규칙 | 수단 | 구분 |
+|---|---|---|
+| `.env`·키 읽기와 출력 금지 | `settings.json` deny, `block-dangerous` 훅 | 강제 |
+| 대량 삭제·강제 푸시·`reset --hard` | `block-dangerous` 훅 (승인 창) | 강제 (사람 승인) |
+| 커밋 작성자 설정, 키·`.env`·금지어 커밋 방지 | `check-commit` 훅 | 강제 |
+| 커밋·PR에 AI 표기 금지 | `settings.json`의 `attribution` | 강제 (동작 미확인) |
+| 편집 후 린트 통과 | `check-after-edit` 훅 | 강제 |
+| `progress.md` 갱신, `reviewer` 호출, 계획 승인 | 이 문서 | 지침 |
+
+프로젝트가 정할 것: 커밋에 들어가면 안 되는 단어 목록은 `.claude/forbidden-terms.local.txt`에 직접 적는다
+(형식은 `.claude/forbidden-terms.example.txt`, 이 파일은 git에서 제외된다).

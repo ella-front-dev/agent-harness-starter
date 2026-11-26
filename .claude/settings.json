@@ -1,4 +1,8 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "allow": [
       "Bash(git status *)",
@@ -8,15 +12,15 @@
     "ask": [
       "Bash(git push *)",
       "Bash(npm publish *)",
-      "Bash(pnpm publish *)"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./**/*.pem)",
+      "Bash(pnpm publish *)",
       "Bash(rm -rf *)",
       "Bash(git push --force *)",
       "Bash(git reset --hard *)"
+    ],
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/*.pem)"
     ]
   },
   "hooks": {
@@ -37,6 +41,10 @@
           {
             "type": "command",
             "command": "command -v node >/dev/null 2>&1 || { echo 'node를 찾을 수 없어 위험 명령 차단 훅을 실행할 수 없으므로 Bash 명령을 막았습니다. 사용자에게 node 설치/PATH(nvm use)를 확인하라고 알려주세요.' >&2; exit 2; }; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-dangerous.mjs\"; rc=$?; [ $rc -eq 0 ] || [ $rc -eq 2 ] && exit $rc; echo \"block-dangerous 훅이 실패해서(exit $rc) 안전을 위해 Bash 명령을 막았습니다. 사용자에게 훅 오류를 확인하라고 알려주세요.\" >&2; exit 2"
+          },
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 || { echo 'node를 찾을 수 없어 커밋 검사 훅을 실행할 수 없으므로 Bash 명령을 막았습니다. 사용자에게 node 설치/PATH(nvm use)를 확인하라고 알려주세요.' >&2; exit 2; }; node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit.mjs\"; rc=$?; [ $rc -eq 0 ] || [ $rc -eq 2 ] && exit $rc; echo \"check-commit 훅이 실패해서(exit $rc) 안전을 위해 Bash 명령을 막았습니다. 사용자에게 훅 오류를 확인하라고 알려주세요.\" >&2; exit 2"
           }
         ]
       }
